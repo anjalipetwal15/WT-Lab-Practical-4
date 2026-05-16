@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WT Lab Practical 4 - JavaScript Basics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            color: #333;
+            transition: 0.4s ease;
+        }
+
+        body.dark {
+            background: #1e1e2f;
+            color: #fff;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+        }
+
+        header h1 {
+            font-size: 28px;
+        }
+
+        .clock {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 25px;
+            border-radius: 18px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            transition: 0.3s ease;
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        body.dark .card {
+            background: #2d2d44;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        body.dark h2 {
+            color: #9fa8ff;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            outline: none;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            cursor: pointer;
+            transition: 0.3s ease;
+            font-weight: bold;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+        }
+
+        .counter {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .content-box {
+            padding: 20px;
+            border-radius: 12px;
+            background: #eef2ff;
+            margin-top: 15px;
+            transition: opacity 0.5s ease;
+        }
+
+        body.dark .content-box {
+            background: #3b3b58;
+        }
+
+        .slider {
+            text-align: center;
+        }
+
+        .slider img {
+            width: 100%;
+            max-height: 350px;
+            border-radius: 15px;
+            object-fit: cover;
+        }
+
+        .dots {
+            margin-top: 10px;
+        }
+
+        .dot {
+            height: 12px;
+            width: 12px;
+            margin: 5px;
+            display: inline-block;
+            border-radius: 50%;
+            background: #bbb;
+            cursor: pointer;
+        }
+
+        .active-dot {
+            background: #667eea;
+        }
+
+        .box {
+            width: 100px;
+            height: 100px;
+            background: pink;
+            border-radius: 12px;
+            position: relative;
+            transition: transform 0.8s ease;
+        }
+
+        .move {
+            transform: translateX(250px);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: #222;
+            color: white;
+            margin-top: 40px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: -300px;
+            background: #333;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            transition: 0.5s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            right: 20px;
+        }
+
+        .spinner {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #ddd;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 15px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media(max-width:768px){
+            header h1{
+                font-size:22px;
+            }
+
+            .move {
+                transform: translateX(120px);
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast" id="toast"></div>
+
+    <header>
+        <h1>Anjali Petwal</h1>
+        <p>Roll No: [KEEP_PLACEHOLDER]</p>
+        <p>Subject: BCP241 Web Technology Lab</p>
+        <div class="clock" id="clock"></div>
+    </header>
+
+    <div class="container">
+
+        <!-- Form Validation -->
+        <div class="card">
+            <h2>Form Validation</h2>
+            <form id="myForm">
+                <input type="text" id="name" placeholder="Enter Name" maxlength="50">
+                <div class="counter" id="counter">0/50 characters</div>
+                <input type="email" id="email" placeholder="Enter Email">
+                <button type="submit">Submit</button>
+                <div class="spinner" id="spinner"></div>
+            </form>
+        </div>
+
+        <!-- Change Content -->
+        <div class="card">
+            <h2>Change Content</h2>
+            <button onclick="changeContent()">Change Content</button>
+            <div class="content-box" id="contentBox">
+                Welcome to Web Technology Lab!
+            </div>
+        </div>
+
+        <!-- Image Slider -->
+        <div class="card slider">
+            <h2>Image Slider</h2>
+            <img id="sliderImage" src="https://picsum.photos/800/350?random=1">
+            <br>
+            <button onclick="prevImage()">Previous</button>
+            <button onclick="nextImage()">Next</button>
+
+            <div class="dots" id="dots"></div>
+        </div>
+
+        <!-- Simple Animation -->
+        <div class="card">
+            <h2>Simple Animation</h2>
+            <div class="box" id="box"></div>
+            <button onclick="moveBox()">Animate Box</button>
+        </div>
+
+        <!-- Dark Mode -->
+        <div class="card">
+            <h2>Dark Mode Toggle</h2>
+            <div class="toggle-container">
+                <button onclick="toggleDarkMode()">Toggle Dark Mode</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 All Rights Reserved | WT Lab Project
+    </footer>
+
+    <script>
+        // Real Time Clock
+        function updateClock() {
+            document.getElementById("clock").innerText =
+                new Date().toLocaleTimeString();
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Character Counter
+        const nameInput = document.getElementById("name");
+        const counter = document.getElementById("counter");
+
+        nameInput.addEventListener("input", () => {
+            counter.innerText = `${nameInput.value.length}/50 characters`;
+        });
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            toast.innerText = message;
+            toast.classList.add("show");
+
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3000);
+        }
+
+        // Form Validation
+        document.getElementById("myForm").addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+            const spinner = document.getElementById("spinner");
+
+            spinner.style.display = "block";
+
+            setTimeout(() => {
+                spinner.style.display = "none";
+
+                if (name === "" || email === "") {
+                    showToast("❌ Fields cannot be empty");
+                    return;
+                }
+
+                if (!email.includes("@") || !email.includes(".")) {
+                    showToast("❌ Invalid Email Format");
+                    return;
+                }
+
+                showToast("✅ Form Submitted Successfully");
+                document.getElementById("myForm").reset();
+                counter.innerText = "0/50 characters";
+            }, 1500);
+        });
+
+        // Dynamic Content
+        const texts = [
+            "Welcome to Web Technology Lab!",
+            "JavaScript makes web pages interactive.",
+            "This project is fully responsive and modern."
+        ];
+        let textIndex = 0;
+
+        function changeContent() {
+            const box = document.getElementById("contentBox");
+            box.style.opacity = 0;
+
+            setTimeout(() => {
+                textIndex = (textIndex + 1) % texts.length;
+                box.innerText = texts[textIndex];
+                box.style.opacity = 1;
+            }, 400);
+        }
+
+        // Image Slider
+        const images = [
+            "https://picsum.photos/800/350?random=1",
+            "https://picsum.photos/800/350?random=2",
+            "https://picsum.photos/800/350?random=3"
+        ];
+
+        let current = 0;
+
+        function showImage(index) {
+            document.getElementById("sliderImage").src = images[index];
+            updateDots();
+        }
+
+        function nextImage() {
+            current = (current + 1) % images.length;
+            showImage(current);
+        }
+
+        function prevImage() {
+            current = (current - 1 + images.length) % images.length;
+            showImage(current);
+        }
+
+        setInterval(nextImage, 4000);
+
+        function createDots() {
+            const dotsContainer = document.getElementById("dots");
+            images.forEach((_, i) => {
+                const dot = document.createElement("span");
+                dot.classList.add("dot");
+                dot.onclick = () => {
+                    current = i;
+                    showImage(current);
+                };
+                dotsContainer.appendChild(dot);
+            });
+            updateDots();
+        }
+
+        function updateDots() {
+            const dots = document.querySelectorAll(".dot");
+            dots.forEach(dot => dot.classList.remove("active-dot"));
+            dots[current].classList.add("active-dot");
+        }
+
+        createDots();
+
+        // Box Animation
+        function moveBox() {
+            document.getElementById("box").classList.toggle("move");
+        }
+
+        // Dark Mode
+        function toggleDarkMode() {
+            document.body.classList.toggle("dark");
+
+            if (document.body.classList.contains("dark")) {
+                localStorage.setItem("theme", "dark");
+            } else {
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        window.onload = () => {
+            if (localStorage.getItem("theme") === "dark") {
+                document.body.classList.add("dark");
+            }
+        };
+
+        // Scroll Animation
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("show");
+                }
+            });
+        });
+
+        document.querySelectorAll(".card").forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+
+</body>
+</html>
